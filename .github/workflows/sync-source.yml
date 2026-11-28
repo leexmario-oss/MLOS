@@ -1,0 +1,35 @@
+name: sync-worker-source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch script from Cloudflare
+        env:
+          CF_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/mlos/content/v2" \
+            -o /tmp/raw.bin
+          python3 - <<'PY'
+          import re, os
+          raw = open('/tmp/raw.bin','rb').read()
+          m = re.search(rb'Content-Disposition: form-data; name="book-worker\.js".*?\r\n\r\n(.*?)\r\n--', raw, re.S)
+          if not m:
+              raise SystemExit('worker part not found')
+          os.makedirs('src', exist_ok=True)
+          open('src/book-worker.js','wb').write(m.group(1))
+          print('wrote', len(m.group(1)), 'bytes')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add src/book-worker.js
+          git diff --cached --quiet || git commit -m "Sync Worker source from Cloudflare"
+          git push
