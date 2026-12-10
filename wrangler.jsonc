@@ -1,19 +1,27 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "mlos",
-  "main": "./src/book-worker.js",
-  "compatibility_date": "2026-11-27",
+  "main": "./src/index.js",
+  "compatibility_date": "2026-08-30",
+
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": true
   },
+
   "vars": {
     "ACCOUNT_ID": "88bf19095086c555ddb7956321736714"
   },
-  "kv_namespaces": [
-    { "binding": "PATHS_WORK", "id": "a7b4d9531fdf424388b53b1026da55e3" }
-  ],
-  "observability": { "enabled": true }
-}
 
+  "kv_namespaces": [
+    {
+      "binding": "PATHS_WORK",
+      "id": "a7b4d9531fdf424388b53b1026da55e3"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+}
